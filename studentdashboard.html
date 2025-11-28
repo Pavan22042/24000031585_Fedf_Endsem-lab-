@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Student Dashboard — Responsive Layout</title>
+  <style>
+    :root{
+      --sidebar-w: 260px;
+      --topbar-h: 64px;
+      --gap: 18px;
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --muted: #6b7280;
+      --accent: #2563eb;
+      --glass: rgba(255,255,255,0.6);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      color-scheme: light;
+    }
+
+    /* Reset-ish */
+    *{box-sizing:border-box}
+    html,body,#app{height:100%;}
+    body{margin:0;background:var(--bg);line-height:1.35;color:#0f172a}
+
+    /* Layout */
+    .app{
+      display:grid;
+      grid-template-columns: var(--sidebar-w) 1fr;
+      grid-template-rows: var(--topbar-h) 1fr;
+      height:100vh;
+      gap:0;
+    }
+
+    /* Sidebar */
+    .sidebar{
+      grid-row:1 / span 2;
+      background:linear-gradient(180deg,#0f172a,#0b1220);
+      color:#fff;
+      padding:20px 14px;
+      border-right:1px solid rgba(255,255,255,0.04);
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      min-width:var(--sidebar-w);
+    }
+    .brand{display:flex;align-items:center;gap:12px;padding:6px 4px}
+    .brand .logo{width:38px;height:38px;border-radius:8px;background:linear-gradient(90deg,#60a5fa,#7c3aed);display:inline-block}
+    .brand h1{font-size:16px;margin:0;font-weight:600}
+    .nav{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+    .nav a{display:flex;align-items:center;gap:10px;padding:10px;border-radius:8px;color:rgba(255,255,255,0.9);text-decoration:none}
+    .nav a.active{background:rgba(255,255,255,0.06)}
+    .nav a .ico{width:18px;height:18px;display:inline-block;background:rgba(255,255,255,0.12);border-radius:4px}
+    .sidebar .spacer{flex:1}
+    .profile{display:flex;align-items:center;gap:10px;padding:10px;border-radius:8px;background:rgba(255,255,255,0.03)}
+    .avatar{width:40px;height:40px;border-radius:50%;background:#fff}
+
+    /* Topbar */
+    .topbar{
+      grid-column:2;grid-row:1;display:flex;align-items:center;justify-content:space-between;padding:8px 18px;background:transparent;border-bottom:1px solid rgba(15,23,42,0.05)
+    }
+    .left-controls{display:flex;align-items:center;gap:12px}
+    .hamburger{display:none;background:none;border:0;padding:8px;border-radius:8px}
+    .search{display:flex;align-items:center;background:var(--card);padding:8px;border-radius:10px;gap:8px;min-width:220px}
+    .search input{border:0;background:transparent;outline:none;font-size:14px}
+    .actions{display:flex;align-items:center;gap:12px}
+    .badge{background:var(--accent);color:#fff;padding:6px 10px;border-radius:999px;font-size:13px}
+
+    /* Main area */
+    .main{
+      grid-column:2;grid-row:2;padding:18px;overflow:auto;
+      display:grid;
+      grid-template-columns: 1fr 360px;
+      gap:var(--gap);
+    }
+
+    /* Left content */
+    .content-left{display:flex;flex-direction:column;gap:var(--gap)}
+    .row{display:flex;gap:var(--gap);align-items:stretch}
+    .card{background:var(--card);padding:14px;border-radius:12px;box-shadow:0 1px 2px rgba(12,16,25,0.04);}
+    .cards-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+
+    /* Quick stats small cards */
+    .stat{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:10px}
+    .stat .val{font-weight:700;font-size:18px}
+    .stat .label{font-size:13px;color:var(--muted)}
+
+    /* Course list + table */
+    .courses-list{display:grid;gap:10px}
+    .course-item{display:flex;align-items:center;justify-content:space-between;padding:10px;border-radius:10px;border:1px solid rgba(15,23,42,0.04)}
+
+    table{width:100%;border-collapse:collapse}
+    table th,table td{padding:10px;text-align:left;border-bottom:1px solid rgba(15,23,42,0.04);font-size:14px}
+    .status-pass{color:green;font-weight:600}
+    .status-fail{color:#b91c1c;font-weight:600}
+
+    /* Right column */
+    .sidebar-right{display:flex;flex-direction:column;gap:12px}
+    .notifications{display:flex;flex-direction:column;gap:8px}
+    .notice{padding:10px;border-radius:10px;border:1px solid rgba(15,23,42,0.04);background:linear-gradient(180deg, rgba(37,99,235,0.05),transparent)}
+
+    /* Recent activities */
+    .activities{display:flex;flex-direction:column;gap:8px}
+    .activity{display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:10px;border:1px solid rgba(15,23,42,0.04);background:var(--card)}
+    .activity .time{font-size:12px;color:var(--muted);min-width:68px}
+    .activity .desc{font-size:14px}
+
+    /* Responsive adjustments */
+    @media (max-width: 1000px){
+      .app{grid-template-columns: 72px 1fr}
+      .sidebar{min-width:72px;padding:12px}
+      .brand h1{display:none}
+      .nav a span.label{display:none}
+      .main{grid-template-columns:1fr 320px}
+      .cards-grid{grid-template-columns:repeat(2,1fr)}
+      .search{min-width:160px}
+    }
+
+    @media (max-width: 760px){
+      .app{grid-template-columns:1fr;grid-template-rows:var(--topbar-h) 1fr}
+      .sidebar{position:fixed;left:0;top:0;bottom:0;transform:translateX(-110%);z-index:40;transition:transform .22s ease-in-out;width:260px}
+      .sidebar.open{transform:translateX(0)}
+      .sidebar .brand h1{display:inline}
+      .topbar{padding:8px 12px}
+      .hamburger{display:inline-flex}
+      .main{grid-column:1;padding:12px;grid-template-columns:1fr;}
+      .cards-grid{grid-template-columns:repeat(1,1fr)}
+      .sidebar-right{order:2}
+      .content-left{order:1}
+      .search{display:none}
+      .badge{display:none}
+      .nav a{padding:12px}
+      .overlay{display:none}
+      .overlay.show{display:block;position:fixed;inset:0;background:rgba(0,0,0,0.35);z-index:30}
+    }
+
+    /* small polish */
+    h2{margin:0 0 6px 0;font-size:18px}
+    p.muted{color:var(--muted);margin:0;font-size:13px}
+
+  </style>
+</head>
+<body>
+  <div id="app" class="app" aria-live="polite">
+
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <h1>UniDash</h1>
+      </div>
+
+      <nav class="nav" aria-label="Primary">
+        <a href="#" class="active"><span class="ico"></span><span class="label">Overview</span></a>
+        <a href="#"><span class="ico"></span><span class="label">Courses</span></a>
+        <a href="#"><span class="ico"></span><span class="label">Marks</span></a>
+        <a href="#"><span class="ico"></span><span class="label">Notifications</span></a>
+        <a href="#"><span class="ico"></span><span class="label">Settings</span></a>
+      </nav>
+
+      <div class="spacer"></div>
+
+      <div class="profile" role="region" aria-label="User">
+        <div class="avatar" aria-hidden="true"></div>
+        <div style="flex:1">
+          <div style="font-weight:600">Pavan K.</div>
+          <div style="font-size:13px;color:rgba(255,255,255,0.75)">B.Tech - CSE</div>
+        </div>
+      </div>
+    </aside>
+
+    <header class="topbar">
+      <div class="left-controls">
+        <button class="hamburger" id="hamburger" aria-controls="sidebar" aria-expanded="false" title="Toggle menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+
+        <div class="search" role="search" aria-label="Search courses or notifications">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 21l-4.35-4.35" stroke="#111827" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="11" cy="11" r="5" stroke="#111827" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></circle></svg>
+          <input placeholder="Search courses, marks or notifications" />
+        </div>
+      </div>
+
+      <div class="actions">
+        <div class="badge">Semester 4</div>
+        <button title="Profile" aria-label="Open profile menu" style="background:none;border:0;padding:6px;border-radius:8px">👤</button>
+      </div>
+    </header>
+
+    <main class="main">
+
+      <section class="content-left">
+
+        <div class="row">
+          <div class="card" style="flex:1">
+            <h2>Welcome back, Pavan 👋</h2>
+            <p class="muted">Overview of your courses, marks, notifications and recent activity.</p>
+          </div>
+
+          <div style="width:360px;display:flex;flex-direction:column;gap:12px">
+            <div class="card stat" style="display:flex;flex-direction:row;gap:12px;align-items:center">
+              <div style="flex:1">
+                <div class="label">GPA</div>
+                <div class="val">8.6</div>
+              </div>
+              <div style="flex:1">
+                <div class="label">Credits</div>
+                <div class="val">20</div>
+              </div>
+            </div>
+
+            <div class="card" style="display:flex;gap:12px;flex-direction:row;align-items:center">
+              <div style="flex:1">
+                <div class="label">Attendance</div>
+                <div class="val">92%</div>
+              </div>
+              <div style="flex:1">
+                <div class="label">Pending Tasks</div>
+                <div class="val">2</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Your Courses</h2>
+          <div class="cards-grid" style="margin-top:12px">
+            <div class="card">
+              <strong>Data Structures</strong>
+              <p class="muted">Prof. S. Rao • 4 credits</p>
+            </div>
+            <div class="card">
+              <strong>DBMS</strong>
+              <p class="muted">Prof. A. Sharma • 3 credits</p>
+            </div>
+            <div class="card">
+              <strong>Operating Systems</strong>
+              <p class="muted">Prof. R. Kumar • 4 credits</p>
+            </div>
+            <div class="card">
+              <strong>Computer Networks</strong>
+              <p class="muted">Prof. L. pavan • 3 credits</p>
+            </div>
+            <div class="card">
+              <strong>Software Engineering</strong>
+              <p class="muted">Prof. M. Verma • 3 credits</p>
+            </div>
+            <div class="card">
+              <strong>Machine Learning</strong>
+              <p class="muted">Prof. K. Reddy • 4 credits</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Marks</h2>
+          <div style="margin-top:12px;overflow:auto">
+            <table aria-describedby="marks-table">
+              <thead>
+                <tr><th>Course</th><th>Mid</th><th>End</th><th>Total</th><th>Status</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Data Structures</td><td>18</td><td>65</td><td>83</td><td class="status-pass">Pass</td></tr>
+                <tr><td>DBMS</td><td>16</td><td>58</td><td>74</td><td class="status-pass">Pass</td></tr>
+                <tr><td>Operating Systems</td><td>12</td><td>42</td><td>54</td><td class="status-pass">Pass</td></tr>
+                <tr><td>Computer Networks</td><td>10</td><td>28</td><td>38</td><td class="status-fail">Fail</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+
+      <aside class="sidebar-right">
+        <div class="card">
+          <h2>Notifications</h2>
+          <div class="notifications" style="margin-top:12px">
+            <div class="notice">
+              <div style="font-weight:600">Assignment deadline: DBMS</div>
+              <div class="muted" style="margin-top:6px">Due in 3 days — submit via LMS</div>
+            </div>
+            <div class="notice">
+              <div style="font-weight:600">New grades posted</div>
+              <div class="muted" style="margin-top:6px">Midterm results are now available</div>
+            </div>
+            <div class="notice">
+              <div style="font-weight:600">Campus placement webinar</div>
+              <div class="muted" style="margin-top:6px">Register by Dec 2</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Recent Activities</h2>
+          <div class="activities" style="margin-top:12px">
+            <div class="activity">
+              <div class="time">2h ago</div>
+              <div class="desc"><strong>Submitted</strong> DBMS Assignment 2 — <span class="muted">Uploaded via LMS</span></div>
+            </div>
+            <div class="activity">
+              <div class="time">1 day</div>
+              <div class="desc"><strong>Scored 83</strong> in Data Structures midterm — <span class="muted">View details</span></div>
+            </div>
+            <div class="activity">
+              <div class="time">3 days</div>
+              <div class="desc"><strong>Registered</strong> for placement webinar — <span class="muted">Dec 2 • 5:00 PM</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Quick Actions</h2>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">
+            <button style="padding:10px;border-radius:8px;border:1px solid rgba(15,23,42,0.06);background:transparent">View all marks</button>
+            <button style="padding:10px;border-radius:8px;border:1px solid rgba(15,23,42,0.06);background:transparent">Upload assignment</button>
+            <button style="padding:10px;border-radius:8px;border:1px solid rgba(15,23,42,0.06);background:transparent">Contact tutor</button>
+          </div>
+        </div>
+
+      </aside>
+
+      <div id="overlay" class="overlay" aria-hidden="true"></div>
+
+    </main>
+
+  </div>
+
+  <script>
+    // Mobile sidebar toggle
+    const hamburger = document.getElementById('hamburger');
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('overlay');
+
+    function setAriaOpen(open){
+      hamburger.setAttribute('aria-expanded', open? 'true' : 'false');
+      overlay.classList.toggle('show', open);
+    }
+
+    hamburger.addEventListener('click', ()=>{
+      const isOpen = sidebar.classList.toggle('open');
+      setAriaOpen(isOpen);
+      // prevent body scroll when sidebar open
+      document.body.style.overflow = isOpen ? 'hidden' : '';
+    });
+
+    overlay.addEventListener('click', ()=>{
+      sidebar.classList.remove('open');
+      setAriaOpen(false);
+      document.body.style.overflow = '';
+    });
+
+    // Close sidebar on route link (mobile)
+    document.querySelectorAll('.nav a').forEach(a=>{
+      a.addEventListener('click', ()=>{
+        if(window.innerWidth <= 760){
+          sidebar.classList.remove('open');
+          setAriaOpen(false);
+          document.body.style.overflow = '';
+        }
+      });
+    });
+
+    // small accessibility: focus trap could be added in production
+  </script>
+
+</body>
+</html>
